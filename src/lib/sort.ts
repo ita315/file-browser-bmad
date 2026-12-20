@@ -18,6 +18,13 @@ function compareCodePoints(a: string, b: string): number {
   }
 }
 
+/**
+ * Comparator for directory entries (AD-7). Intended order: folders before files; within
+ * each group, natural order (numeric runs compare by value, so "file2" < "file10") that is
+ * case- and accent-insensitive (`Intl.Collator('en', { numeric: true, sensitivity: 'base' })`).
+ * Names the collator treats as equal are tie-broken by code points, so the result is
+ * deterministic. Pure; only the reducer calls it, when folder contents enter state.
+ */
 export function compareEntries(
   a: { name: string; kind: EntryKind },
   b: { name: string; kind: EntryKind },
