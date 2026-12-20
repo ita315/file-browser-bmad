@@ -50,3 +50,24 @@
 - **מה הצוות מצא יותר:** רק `fileKinds.ts:21`, שלא משנה את התשובה. לשאלה של "רק תוצאה", הצוות עלה פי 2.4 בלי ערך.
 - **ה-Lead טעה:** טען ש-`rules-reviewer` לא יכולה `SendMessage`. ב-`meta.json` מתרגיל 2: `taskKind: in_process_teammate`, `spawnedAgentType: rules-reviewer`, והן שלחו הודעות. חברת צוות מקבלת את כלי ההודעות בנוסף לכלים בקובץ.
 - **טוקנים בהתחלה:** `rules-reviewer` כחברת צוות ~28k, סוכן בלי סוג (תרגיל 1) ~52k.
+
+
+## תרגיל 6: פיצ'ר אחד, שלוש חברות צוות
+
+**הפיצ'ר:** title על התווית Large: "Files of at least 10 MB", מחושב מ-`LARGE_FILE_BYTES` (שעבר ל-`selectors.ts`, לפי תרגיל 2).
+
+| קובץ | בעלים (תרגיל 5) | שינה |
+|---|---|---|
+| `src/lib/selectors.ts` | core-dev | core-dev ✅ |
+| `src/lib/text.ts` | lead | lead ✅ |
+| `src/ui/DetailsPanel.tsx` | ui-dev | ui-dev ✅ |
+| `src/ui/LargeBadge.test.tsx` | qa-tester | qa-tester ✅ |
+
+**לוח המשימות** (נתפס בזמן ריצה): #2 `blockedBy: ["1"]`, #3 חסומה על #1 ו-#2. סדר: #1 completed ← #2 completed ← הודעה מ-`team-lead` ל-qa-tester: "Go ahead with task #3".
+שדות משימה: `id, subject, description, activeForm, status, owner, blocks, blockedBy`.
+
+**תיבה** (נתפס לפני קריאה, משלים את תרגיל 3): הודעה מ-`qa-tester` מסוג `idle_notification` ("#3 חסומה, לא ערכתי"), והודעה מ-`team-lead`. שדות: `from, text, summary, timestamp, msg_id, type, read`.
+- זו התשובה לתרגיל 2: הדוח ל-lead לא נשלח ב-`SendMessage`, המערכת יוצרת `idle_notification` כשחברת צוות עוברת ל-idle.
+
+**זמן שהצוות חיכה לי:** 0. אין אישורים ואין שאלות. הממשקים נכתבו בתוך המשימות.
+**`npm run check`:** ירוק. **בדפדפן:** עובד.

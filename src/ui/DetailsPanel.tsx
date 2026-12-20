@@ -45,7 +45,7 @@ export function DetailsPanel({ view }: { view: DetailsView }) {
             <NameRow name={view.name} />
             <DetailsRow label={TEXT.labelType}>{view.typeLabel}</DetailsRow>
             <DetailsRow label={TEXT.labelSize}>{view.size}
-              {view.large && <span className="details-badge">{TEXT.largeBadge}</span>}
+              {view.large && <span className="details-badge" title={view.largeHint}>{TEXT.largeBadge}</span>}
             </DetailsRow>
             <DetailsRow label={TEXT.labelModified}>{view.modified}</DetailsRow>
           </dl>

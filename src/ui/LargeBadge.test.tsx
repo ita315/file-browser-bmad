@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createController } from '../lib/controller.ts';
+import { LARGE_FILE_BYTES } from '../lib/selectors.ts';
 import { TEXT } from '../lib/text.ts';
 import { createFakeSource, dir, file } from '../test/fakeSource.ts';
 import { App } from './App.tsx';
@@ -18,9 +19,9 @@ async function setup() {
   source.queuePick(
     'project',
     dir({
-      'just-under.bin': file({ size: 9_999_999 }),
-      'exactly-limit.bin': file({ size: 10_000_000 }),
-      'huge.bin': file({ size: 25_000_000 }),
+      'just-under.bin': file({ size: LARGE_FILE_BYTES - 1 }),
+      'exactly-limit.bin': file({ size: LARGE_FILE_BYTES }),
+      'huge.bin': file({ size: LARGE_FILE_BYTES * 2 + LARGE_FILE_BYTES / 2 }),
       'folder-x': dir(),
     }),
   );
@@ -63,6 +64,15 @@ describe('Large badge in the details panel', () => {
     await user.click(nameButton(container, 'huge.bin'));
     await screen.findByText(TEXT.labelSize);
     expect(within(detailsPanel(container)).queryByText(LARGE)).not.toBeNull();
+  });
+
+  it('sets the Large badge title from the hint text and the limit', async () => {
+    const { container, user } = await setup();
+    await user.click(nameButton(container, 'huge.bin'));
+    await screen.findByText(TEXT.labelSize);
+    const badge = within(detailsPanel(container)).getByText(LARGE);
+    expect(badge.getAttribute('title')).toBe(`${TEXT.largeBadgeHint} 10 MB`);
+    expect(badge.getAttribute('title')).toContain('10 MB');
   });
 
   it('does not show Large for a folder', async () => {

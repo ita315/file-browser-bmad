@@ -21,7 +21,5 @@ export const TEXT = {
   summaryImageMany: 'images',
   summarySeparator: ' · ',
   largeBadge: 'Large',
+  largeBadgeHint: 'Files of at least',
 } as const;
-
-/** A file of at least this many bytes gets the Large badge in the details panel. */
-export const LARGE_FILE_BYTES = 10_000_000;
