@@ -74,6 +74,14 @@ describe('Large badge in the details panel', () => {
     expect(badge.getAttribute('title')).toBe(`${TEXT.largeBadgeHint} 10 MB`);
   });
 
+  it('gives the Large badge an aria-label for screen readers', async () => {
+    const { container, user } = await setup();
+    await user.click(nameButton(container, 'huge.bin'));
+    await screen.findByText(TEXT.labelSize);
+    const badge = within(detailsPanel(container)).getByText(LARGE);
+    expect(badge.getAttribute('aria-label')).toBe('Large, Files of at least 10 MB');
+  });
+
   it('does not show Large for a folder', async () => {
     const { container, user } = await setup();
     await user.click(nameButton(container, 'folder-x'));

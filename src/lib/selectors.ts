@@ -41,6 +41,7 @@ export type DetailsView =
       modified: string;
       large?: true;
       largeHint?: string;
+      largeLabel?: string;
     }
   | { type: 'folder'; name: string };
 
@@ -148,6 +149,7 @@ export function selectDetails(state: AppState): DetailsView {
     const node = state.nodes.get(details.id);
     if (!node) return { type: 'empty' };
     if (details.kind === 'loading') return { type: 'loading', name: node.name };
+    const largeHint = `${TEXT.largeBadgeHint} ${formatSize(LARGE_FILE_BYTES)}`;
     return {
       type: 'file',
       name: node.name,
@@ -158,7 +160,8 @@ export function selectDetails(state: AppState): DetailsView {
       ...(details.size >= LARGE_FILE_BYTES
         ? {
             large: true as const,
-            largeHint: `${TEXT.largeBadgeHint} ${formatSize(LARGE_FILE_BYTES)}`,
+            largeHint,
+            largeLabel: `${TEXT.largeBadge}, ${largeHint}`,
           }
         : {}),
     };
