@@ -4,7 +4,10 @@ import { previewOf } from './fileKinds.ts';
 import { formatDate, formatSize, formatType } from './format.ts';
 import { ROOT_ID, statusKey } from './state.ts';
 import type { AppState, NodeId, SettledPreview, TreeNode } from './state.ts';
-import { LARGE_FILE_BYTES, TEXT } from './text.ts';
+import { TEXT } from './text.ts';
+
+/** Files of at least this many bytes are flagged `large` in the details view. */
+export const LARGE_FILE_BYTES = 10_000_000;
 
 export type TopBarView =
   | { mode: 'unsupported'; text: string }
@@ -30,7 +33,16 @@ export type Row = ItemRow | StatusRow;
 export type DetailsView =
   | { type: 'empty' }
   | { type: 'loading'; name: string }
-  | { type: 'file'; name: string; typeLabel: string; size: string; modified: string; large?: true }
+  | {
+      type: 'file';
+      name: string;
+      typeLabel: string;
+      size: string;
+      modified: string;
+      large?: true;
+      largeHint?: string;
+      largeLabel?: string;
+    }
   | { type: 'folder'; name: string };
 
 /**
@@ -137,6 +149,7 @@ export function selectDetails(state: AppState): DetailsView {
     const node = state.nodes.get(details.id);
     if (!node) return { type: 'empty' };
     if (details.kind === 'loading') return { type: 'loading', name: node.name };
+    const largeHint = `${TEXT.largeBadgeHint} ${formatSize(LARGE_FILE_BYTES)}`;
     return {
       type: 'file',
       name: node.name,
@@ -144,7 +157,13 @@ export function selectDetails(state: AppState): DetailsView {
       size: formatSize(details.size),
       // Local time zone in the app; tests run with TZ=UTC (vite.config.ts).
       modified: formatDate(details.lastModified),
-      ...(details.size >= LARGE_FILE_BYTES ? { large: true as const } : {}),
+      ...(details.size >= LARGE_FILE_BYTES
+        ? {
+            large: true as const,
+            largeHint,
+            largeLabel: `${TEXT.largeBadge}, ${largeHint}`,
+          }
+        : {}),
     };
   }
   const selected = state.selectedId === null ? undefined : state.nodes.get(state.selectedId);

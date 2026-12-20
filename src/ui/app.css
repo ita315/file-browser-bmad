@@ -284,6 +284,7 @@ body {
   background: var(--color-badge-large);
   color: var(--color-badge-large-foreground);
   font-size: var(--typography-small-font-size);
+  cursor: help;
 }
 
 .details-loading {
