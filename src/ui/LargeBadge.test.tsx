@@ -21,7 +21,7 @@ async function setup() {
     dir({
       'just-under.bin': file({ size: LARGE_FILE_BYTES - 1 }),
       'exactly-limit.bin': file({ size: LARGE_FILE_BYTES }),
-      'huge.bin': file({ size: LARGE_FILE_BYTES * 2 + LARGE_FILE_BYTES / 2 }),
+      'huge.bin': file({ size: LARGE_FILE_BYTES * 2.5 }),
       'folder-x': dir(),
     }),
   );
@@ -72,7 +72,6 @@ describe('Large badge in the details panel', () => {
     await screen.findByText(TEXT.labelSize);
     const badge = within(detailsPanel(container)).getByText(LARGE);
     expect(badge.getAttribute('title')).toBe(`${TEXT.largeBadgeHint} 10 MB`);
-    expect(badge.getAttribute('title')).toContain('10 MB');
   });
 
   it('does not show Large for a folder', async () => {
